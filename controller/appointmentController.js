@@ -62,8 +62,10 @@ export const postAppointment = catchAsyncErrors(async (req, res, next) => {
     );
   }
 
-  // `hasVisited` and `status` are controlled by the hospital, not the patient,
-  // so they are intentionally not accepted from the request body.
+  // `status` is controlled by the hospital, so it is not accepted from the
+  // request body. `hasVisited` is the patient's own answer to "Have you
+  // visited before?" on the appointment form (shown in the dashboard's
+  // Visited column), so keep it, but only as a strict boolean.
   const appointment = await Appointment.create({
     firstName,
     lastName,
@@ -78,6 +80,7 @@ export const postAppointment = catchAsyncErrors(async (req, res, next) => {
       firstName: doctor_firstName,
       lastName: doctor_lastName,
     },
+    hasVisited: body.hasVisited === true,
     address,
     doctorId: doctors[0]._id,
     patientId: req.user._id,
