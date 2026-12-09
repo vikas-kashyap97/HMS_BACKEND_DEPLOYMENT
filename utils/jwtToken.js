@@ -23,13 +23,16 @@ export const generateToken = (user, message, statusCode, res) => {
       ...authCookieOptions(),
       expires: new Date(Date.now() + days * DAY_MS),
     })
-    // The token is only delivered via the httpOnly cookie; returning it in the
-    // body would expose it to any XSS on the front-end. The user object is
-    // serialized through the schema's toJSON, which strips the password hash.
+    // The token is also returned in the body: browsers that block third-party
+    // cookies (the front-ends live on another domain) drop the cookie, so the
+    // front-ends keep the token and send it as an Authorization header.
+    // The user object is serialized through the schema's toJSON, which strips
+    // the password hash.
     .json({
       success: true,
       message,
       user,
+      token,
     });
 };
 
