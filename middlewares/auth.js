@@ -5,7 +5,11 @@ import { User } from "../models/userSchema.js";
 
 const authenticate = (cookieName, requiredRole) =>
   catchAsyncErrors(async (req, res, next) => {
-    const token = req.cookies?.[cookieName];
+    // Cookie first; otherwise the "Authorization: Bearer <token>" header the
+    // front-ends send when the browser blocks third-party cookies.
+    const header = req.headers.authorization || "";
+    const bearer = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
+    const token = req.cookies?.[cookieName] || bearer;
     if (!token || typeof token !== "string") {
       return next(new ErrorHandler(`${requiredRole} is not authenticated!`, 401));
     }
